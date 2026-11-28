@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { readStore, updateStore } from "../models/database.js";
-import { findUserById, toPublicUser } from "../models/User.js";
+import User, { toPublicUser } from "../models/User.js";
 import { signToken } from "../middleware/authMiddleware.js";
 import httpError from "../utils/httpError.js";
 
@@ -29,24 +27,20 @@ export async function register(request, response) {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedUsername = username.trim().toLowerCase();
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = {
-    id: randomUUID(),
-    name: name.trim(),
-    username: normalizedUsername,
-    email: normalizedEmail,
-    passwordHash,
-    createdAt: new Date().toISOString(),
-  };
+  let user;
+  try {
+    user = await User.create({
+      name: name.trim(),
+      username: normalizedUsername,
+      email: normalizedEmail,
+      passwordHash,
+    });
+  } catch (error) {
+    if (error.code === 11000) throw httpError(409, "That email or username is already registered.");
+    throw error;
+  }
 
-  await updateStore((store) => {
-    const duplicate = store.users.some(
-      (existing) => existing.email === normalizedEmail || existing.username === normalizedUsername,
-    );
-    if (duplicate) throw httpError(409, "That email or username is already registered.");
-    store.users.push(user);
-  });
-
-  response.status(201).json({ user: toPublicUser(user), token: signToken(user.id) });
+  response.status(201).json({ user: toPublicUser(user), token: signToken(user._id.toString()) });
 }
 
 export async function login(request, response) {
@@ -54,17 +48,13 @@ export async function login(request, response) {
   if (typeof email !== "string" || typeof password !== "string") {
     throw httpError(400, "Email and password are required.");
   }
-  const store = await readStore();
-  const user = store.users.find((item) => item.email === email.trim().toLowerCase());
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw httpError(401, "Email or password is incorrect.");
   }
-  response.json({ user: toPublicUser(user), token: signToken(user.id) });
+  response.json({ user: toPublicUser(user), token: signToken(user._id.toString()) });
 }
 
 export async function currentUser(request, response) {
-  const store = await readStore();
-  const user = findUserById(store, request.user.id);
-  if (!user) throw httpError(404, "User not found.");
-  response.json({ user: toPublicUser(user) });
+  response.json({ user: toPublicUser(request.user) });
 }

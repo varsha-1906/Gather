@@ -1,8 +1,7 @@
 import { Server } from "socket.io";
 import { authenticateSocket } from "../middleware/authMiddleware.js";
-import { readStore, updateStore } from "../models/database.js";
-import { findConversation } from "../models/Conversation.js";
-import { createMessage } from "../models/Message.js";
+import Conversation, { findConversation } from "../models/Conversation.js";
+import Message, { toPublicMessage } from "../models/Message.js";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -18,9 +17,8 @@ export default function configureSocket(httpServer) {
   io.on("connection", (socket) => {
     socket.on("join_conversation", async (conversationId, acknowledge) => {
       try {
-        const store = await readStore();
-        const conversation = findConversation(store, conversationId);
-        if (!conversation || !conversation.participantIds.includes(socket.data.userId)) {
+        const conversation = await findConversation(conversationId);
+        if (!conversation || !conversation.participantIds.some((id) => id.toString() === socket.data.userId)) {
           if (typeof acknowledge === "function") acknowledge({ error: "Conversation not found." });
           return;
         }
@@ -48,19 +46,24 @@ export default function configureSocket(httpServer) {
           if (typeof acknowledge === "function") acknowledge({ error: "Message must be between 1 and 1000 characters." });
           return;
         }
-        const message = await updateStore((store) => {
-          const conversation = findConversation(store, conversationId);
-          if (!conversation || !conversation.participantIds.includes(socket.data.userId)) {
-            const error = new Error("Conversation not found.");
-            error.status = 404;
-            throw error;
-          }
-          const created = createMessage(conversationId, socket.data.userId, normalizedText);
-          store.messages.push(created);
-          return created;
+        const conversation = await findConversation(conversationId);
+        if (!conversation || !conversation.participantIds.some((id) => id.toString() === socket.data.userId)) {
+          const error = new Error("Conversation not found.");
+          error.status = 404;
+          throw error;
+        }
+        const message = await Message.create({
+          conversationId: conversation._id,
+          senderId: socket.data.userId,
+          text: normalizedText,
         });
-        io.to(`conversation:${conversationId}`).emit("new_message", message);
-        if (typeof acknowledge === "function") acknowledge({ message });
+        await Conversation.updateOne(
+          { _id: conversation._id },
+          { $set: { lastMessageAt: message.createdAt } },
+        );
+        const publicMessage = toPublicMessage(message);
+        io.to(`conversation:${conversationId}`).emit("new_message", publicMessage);
+        if (typeof acknowledge === "function") acknowledge({ message: publicMessage });
       } catch (error) {
         if (error.status) {
           if (typeof acknowledge === "function") acknowledge({ error: error.message });

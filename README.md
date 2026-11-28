@@ -29,15 +29,23 @@ npm run dev
 
 Open the Vite URL printed in the client terminal (usually `http://localhost:5173`). Register two accounts in separate browser profiles or incognito windows to search for each other and test private messages.
 
-## Configuration and data
+## MongoDB Atlas configuration
 
-- `client/.env` sets `VITE_SERVER_URL` (default: `http://localhost:3001`).
-- `server/.env` sets `PORT`, `CLIENT_ORIGIN`, and `JWT_SECRET`.
-- Comma-separated values are supported for `CLIENT_ORIGIN`.
-- Set `JWT_SECRET` to a unique random value of at least 32 characters before deploying; the example value is for local development only.
-- Users, conversations, and messages persist in `server/data/chat-store.json`. This file is created automatically and is ignored by Git. Set `CHAT_DATA_DIR` to use another directory.
+1. Create a MongoDB Atlas cluster and a database user with a strong password.
+2. In Atlas **Network Access**, allow the IP address of the machine running the backend.
+3. In `server/.env`, set `MONGODB_URI` to the Atlas connection string and replace its database name with `gather`. For example:
 
-Copy `.env.example` to `.env` when setting up a fresh environment.
+   ```dotenv
+   MONGODB_URI=mongodb+srv://<db_username>:<url_encoded_password>@<cluster-host>/gather?retryWrites=true&w=majority
+   ```
+
+   URL-encode special characters in the database username or password. Keep this URI private; never commit it or paste it into source files.
+4. Set `JWT_SECRET` to a unique random value of at least 32 characters.
+5. Start the server. It connects to MongoDB before accepting requests; `GET /api/health` reports whether the database is connected.
+
+The client uses `VITE_SERVER_URL` in `client/.env` (default: `http://localhost:3001`). The server reads `PORT`, `CLIENT_ORIGIN`, `JWT_SECRET`, and `MONGODB_URI` from `server/.env`. Comma-separated values are supported for `CLIENT_ORIGIN`.
+
+Copy `.env.example` to `.env` when setting up a fresh environment. Users, conversations, and messages are stored in the `gather` database, in the `users`, `conversations`, and `messages` collections. Existing data in the old local JSON store is not automatically imported into MongoDB.
 
 ## API
 

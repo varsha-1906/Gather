@@ -95,8 +95,18 @@
 .direct-composer:focus-within { border-color: #c9c1f3; box-shadow: 0 0 0 3px #7867dc10; }
 .direct-composer textarea { min-height: 22px; max-height: 100px; flex: 1; resize: none; border: 0; outline: none; color: #4a4b5d; background: transparent; font-size: 11px; line-height: 1.6; }
 .direct-composer textarea::placeholder { color: #b2b3bf; }
-.direct-composer > button { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 11px; color: #fff; background: #7968dc; cursor: pointer; }
-.direct-composer > button:disabled { color: #b3b0cb; background: #f0eff7; cursor: not-allowed; }
+.direct-composer > button[type="submit"], .emoji-toggle { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 11px; cursor: pointer; }
+.direct-composer > button[type="submit"] { color: #fff; background: #7968dc; }
+.direct-composer > button[type="submit"]:disabled { color: #b3b0cb; background: #f0eff7; cursor: not-allowed; }
+.emoji-picker-wrap { position: relative; flex: 0 0 auto; }
+.emoji-toggle { color: #9293a3; background: transparent; }
+.emoji-toggle:hover, .emoji-toggle.is-open { color: #6d5bd1; background: #f2f0fc; }
+.emoji-toggle:disabled { cursor: not-allowed; opacity: .5; }
+.emoji-picker { position: absolute; z-index: 5; right: 0; bottom: calc(100% + 13px); width: min(278px, calc(100vw - 42px)); padding: 11px; border: 1px solid #eeedf5; border-radius: 14px; background: #fff; box-shadow: 0 12px 34px #29284020; }
+.emoji-picker > p { margin: 0 0 8px; color: #77788b; font-size: 10px; font-weight: 600; }
+.emoji-grid { display: grid; max-height: 194px; overflow: auto; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.emoji-grid button { display: grid; aspect-ratio: 1; place-items: center; border: 0; border-radius: 8px; background: transparent; font-size: 19px; cursor: pointer; }
+.emoji-grid button:hover { background: #f1effb; }
 .direct-composer small { position: absolute; right: 52px; bottom: -16px; color: #afb0bb; font-size: 8px; }
 kbd { padding: 2px 4px; border: 1px solid #eeeef3; border-radius: 4px; color: #898a99; background: #fafafd; font: inherit; }
 .chat-loading { display: flex; align-items: center; flex: 1; flex-direction: column; justify-content: center; color: #999aaa; font-size: 11px; }

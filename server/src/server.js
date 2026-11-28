@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { createServer } from "node:http";
 import app from "./app.js";
+import connectDatabase, { disconnectDatabase } from "./config/database.js";
 import configureSocket from "./sockets/chatSocket.js";
 
 const port = Number(process.env.PORT) || 3001;
@@ -11,17 +12,23 @@ const httpServer = createServer(app);
 
 configureSocket(httpServer);
 
+await connectDatabase();
+
 httpServer.listen(port, () => {
   console.log(`Chat server listening on http://localhost:${port}`);
 });
 
 function shutdown(signal) {
   console.log(`${signal} received; closing server.`);
-  httpServer.close((error) => {
-    if (error) {
-      console.error("Failed to close the HTTP server cleanly.", error);
+  httpServer.close(async (error) => {
+    if (error) console.error("Failed to close the HTTP server cleanly.", error);
+    try {
+      await disconnectDatabase();
+    } catch (databaseError) {
+      console.error("Failed to disconnect from MongoDB cleanly.", databaseError);
       process.exitCode = 1;
     }
+    if (error) process.exitCode = 1;
   });
 }
 
