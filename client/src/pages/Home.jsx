@@ -62,7 +62,7 @@ export default function Home() {
   return (
     <main className="home-page">
       <Navbar />
-      <div className="home-layout">
+      <div className={`home-layout ${selectedConversation ? "has-selected-conversation" : ""}`}>
         <aside className="people-sidebar">
           <div className="sidebar-welcome">
             <span className="welcome-sparkle"><Sparkles size={16} /></span>

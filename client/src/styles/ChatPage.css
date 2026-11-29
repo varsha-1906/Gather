@@ -152,18 +152,22 @@ kbd { padding: 2px 4px; border: 1px solid #eeeef3; border-radius: 4px; color: #8
   .direct-composer { margin-right: 12px; margin-left: 12px; }
 }
 @media (max-width: 560px) {
-  .home-page { padding: 7px; }
+  .home-page { display: flex; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; padding: 7px; }
   .topbar-user-info, .logout-button span { display: none; }
   .logout-button { width: 35px; height: 35px; justify-content: center; margin-left: 0; padding: 0; }
-  .home-layout { position: relative; height: calc(100dvh - 65px); grid-template-columns: 1fr; gap: 0; }
+  .home-layout { position: relative; height: auto; min-height: 0; flex: 1; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .people-sidebar { border-radius: 15px; }
   .main-chat-area { position: absolute; z-index: 2; inset: 0; border-radius: 15px; }
+  .home-layout.has-selected-conversation .people-sidebar { display: none; }
+  .home-layout.has-selected-conversation .main-chat-area { position: relative; z-index: auto; inset: auto; display: flex; min-height: 0; }
   .main-chat-area:has(.conversation-empty) { position: relative; inset: auto; min-height: 240px; margin-top: 9px; }
   .conversation-panel { height: 100%; }
   .back-to-chats { display: grid; }
   .private-badge { padding: 6px; font-size: 0; }
   .conversation-empty { padding: 24px 15px; }
   .conversation-empty h1 { font-size: 23px; }
+  .direct-composer { margin-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .direct-composer small { display: none; }
   .auth-card { padding: 27px 24px; }
   .auth-heading { margin-top: 34px; }
 }
