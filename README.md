@@ -2,6 +2,8 @@
 
 A real-time, one-to-one chat app built with React, Vite, Express, and Socket.IO. Users register and sign in, search registered members by name or username, open private conversations, and return to saved message history.
 
+https://gather-gf3i0q5ah-saivarsha.vercel.app/
+
 ## Requirements
 
 - Node.js 18 or newer
