@@ -12,6 +12,9 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "20kb" }));
+app.get("/", (req, res) => {
+  res.status(200).send("Gather backend is running!");
+});
 app.use("/api", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
